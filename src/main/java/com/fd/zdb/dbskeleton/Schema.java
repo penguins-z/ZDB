@@ -16,7 +16,7 @@ public class Schema {
 
         this.tableName = tableName;
         this.primaryKeyColumn = primaryKeyColumn;
-        // changing to List.copyof so uhhh immutable object, will change if need for alter table arises
+        // changing to List.copyof so uhhh immutable object, will change if need for [alter table] arises
         // ---this.columnList = new ArrayList<>(Arrays.asList(columns));---
         this.columnMap = new HashMap<>(columns.length);
         int idx = 0;
@@ -32,39 +32,54 @@ public class Schema {
         Integer pkIdx = this.columnMap.get(primaryKeyColumn.toLowerCase());
 
         //IllegalArg instead of nosuchelement exception to maintain exception's uniformity for all invalid constructor args
-        if (pkIdx == null) throw new IllegalArgumentException("Primary key column " + primaryKeyColumn + " is missing");
+        if (pkIdx == null)
+            throw new IllegalArgumentException("Primary key column " + primaryKeyColumn + " is missing");
         this.primaryKeyIndex = pkIdx;
     }
 
     private void validateColumn(Column column) {
-        if(column == null) throw new IllegalArgumentException("column is null");
-        if(column.getName().isBlank()) throw new IllegalArgumentException("column name is blank");
-        if(columnMap.containsKey(column.getName().toLowerCase())) throw new IllegalArgumentException("column " + column.getName() + " already exists");
+        if(column == null)
+            throw new IllegalArgumentException("column is null");
+        if(column.getName().isBlank())
+            throw new IllegalArgumentException("column name is blank");
+        if(columnMap.containsKey(column.getName().toLowerCase()))
+            throw new IllegalArgumentException("column " + column.getName() + " already exists");
         // equalsIgnoreCase is a secondary verification, primary validity - schema creation code in constructor for loop will store column names in lowercase to map and list
-        if(column.getName().equalsIgnoreCase(primaryKeyColumn) && column.isNullable()) throw new IllegalArgumentException("Primary key column " + primaryKeyColumn + " cannot be nullable");
+        if(column.getName().equalsIgnoreCase(primaryKeyColumn) && column.isNullable())
+            throw new IllegalArgumentException("Primary key column " + primaryKeyColumn + " cannot be nullable");
     }
 
     private void validateSchemaArgs(String tableName, String primaryKeyColumn, Column...columns) {
-        if(tableName == null) throw new IllegalArgumentException("tableName is null");
-        if(tableName.isBlank()) throw new IllegalArgumentException("tableName is empty");
+        if(tableName == null)
+            throw new IllegalArgumentException("tableName is null");
+        if(tableName.isBlank())
+            throw new IllegalArgumentException("tableName is empty");
 
-        if(primaryKeyColumn == null) throw new IllegalArgumentException("Primary key cannot be null");
-        if(primaryKeyColumn.isBlank()) throw new IllegalArgumentException("Primary key is blank");
+        if(primaryKeyColumn == null)
+            throw new IllegalArgumentException("Primary key cannot be null");
+        if(primaryKeyColumn.isBlank())
+            throw new IllegalArgumentException("Primary key is blank");
 
-        if(columns == null) throw new IllegalArgumentException("Columns is null");
-        if(columns.length == 0) throw new IllegalArgumentException("No columns found");
+        if(columns == null)
+            throw new IllegalArgumentException("Columns is null");
+        if(columns.length == 0)
+            throw new IllegalArgumentException("No columns found");
     }
 
     public void validateRow(Row row) {
-        if(row == null) throw new SchemaMismatchException("row is null");
-        if(row.size() == 0) throw new SchemaMismatchException("row is empty");
+        if(row == null)
+            throw new SchemaMismatchException("row is null");
+        if(row.size() == 0)
+            throw new SchemaMismatchException("row is empty");
         // wanted to check if row length and columns list length match but if input is null it wont be stored.. then should it be row.size() <= no of non-nullable fields and >= columnsList.size
         // FIX - yes store null too so row.size and columnList.size MUST be equal, later when writing to disk skip over null values at that point
-        if(row.size() != columnList.size()) throw new  SchemaMismatchException("Expected number of values : " + columnList.size() + " but received: " + row.size());
+        if(row.size() != columnList.size())
+            throw new  SchemaMismatchException("Expected number of values : " + columnList.size() + " but received: " + row.size());
 
         for (int i = 0; i < row.size(); i++) {
             Object value = row.get(i);
-            if(value == null && !columnList.get(i).isNullable()) throw new SchemaMismatchException("value at index " + i + " is null in a non-nullable column");
+            if(value == null && !columnList.get(i).isNullable())
+                throw new SchemaMismatchException("value at index " + i + " is null in a non-nullable column");
             if(value != null) {
                 switch(columnList.get(i).getDataType()) {
                     // instanceof works on objects only, which is not an issue here cause row is just an Object array which autoboxes all primitives into respective objects immediately on creation
@@ -114,12 +129,15 @@ public class Schema {
     }
 
     public int getColumnIndex(String columnName) {
-        if(columnName == null) throw new IllegalArgumentException("columnName is null");
-        if(columnName.isBlank()) throw new IllegalArgumentException("columnName is blank");
+        if(columnName == null)
+            throw new IllegalArgumentException("columnName is null");
+        if(columnName.isBlank())
+            throw new IllegalArgumentException("columnName is blank");
 
         Integer idx = columnMap.get(columnName.toLowerCase());
         // same reasoning as constructor map.get call, wondering if i should just make a function since the same code is used in two places even though its just a 2 line check...
-        if(idx == null) throw  new IllegalArgumentException("column name not found");
+        if(idx == null)
+            throw  new IllegalArgumentException("column name not found");
         return idx;
     }
 }
