@@ -22,6 +22,8 @@ public class Table {
         schema.validateRow(row);
         Object primaryKey = row.get(schema.getPrimaryKeyIndex());
 
+        //if a row exists with given pk, putIfAbsent returns that row, thus != null is equal to checking if a row exists with given key (pk)
+        //putIfAbsent doesnt overwrite an existing row
         if(rows.putIfAbsent(primaryKey, row) != null)
             throw new DuplicateKeyException("Row with primary key " + primaryKey + " already exists");
     }
@@ -47,6 +49,7 @@ public class Table {
             throw new IllegalArgumentException("Primary key cannot be null");
 
         //if success returns old row, else returns null
+        //works only because its a hashmap, so it checks hashcode and equals() while a treemap uses comparable so an argument that doesnt match the datatype of key will throw classcastexception
         return rows.remove(primaryKey) != null;
     }
 

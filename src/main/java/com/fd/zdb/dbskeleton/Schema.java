@@ -16,8 +16,8 @@ public class Schema {
 
         this.tableName = tableName;
         this.primaryKeyColumn = primaryKeyColumn;
-        // changing to List.copyof so uhhh immutable object, will change if need for [alter table] arises
-        // ---this.columnList = new ArrayList<>(Arrays.asList(columns));---
+        // changing to List.copyof so immutable object, will change if need for [alter table] arises
+        // ---this.columnList = new ArrayList<>(Arrays.asList(columns));--- old code..
         this.columnMap = new HashMap<>(columns.length);
         int idx = 0;
         for (Column column : columns) {
