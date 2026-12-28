@@ -4,3 +4,4 @@ target/
 learning/
 MilestoneDocs/
 *.iml
+src/main/java/com/fd/zdb/trialfile.java

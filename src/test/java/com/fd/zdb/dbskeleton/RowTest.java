@@ -79,7 +79,7 @@ class RowTest {
         assertFalse(r1.equals(new Object[]{1, "Sam", null, 50L, true}));
 
         // Different values, order, types, or lengths
-        assertNotEquals(r1, new Row(2, "Sam", null, 50L, true));
+        assertNotEquals(new Row(2, "Sam", null, 50L, true), r1);
         assertNotEquals(new Row(1, 2), new Row(2, 1));
         assertNotEquals(new Row(1), new Row(1L));       // Integer vs Long
         assertNotEquals(new Row(1), new Row("1"));      // Integer vs String
