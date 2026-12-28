@@ -98,7 +98,8 @@ public class RowSerializer {
         List<Column> columnList = schema.getColumnList();
         int bitMapSize = (int) Math.ceil((double) columnList.size() / 8.0D);
         /* verify if data is larger than bitmap size to ensure bufferunderflow doesnt occur in scenarios like trying to deserialize table a's data
-        with a larger table b's schema (wrong schema passed yes but has a chance of happening) */
+        with a larger table b's schema (wrong schema passed yes but has a chance of happening)
+        */
         if(data.length < bitMapSize) {
             throw new SerializationException("Data size too small, check if correct schema is used");
         }
@@ -114,6 +115,11 @@ public class RowSerializer {
             //read bitmap's bit to check if column is nullable
             //critical issue: compare with zero as the returned value of the & operator is the number with the surviving 1's in bits, which can be any number
             //---boolean isNull = (bitMap[i / 8] & 1 << (i % 8)) == 1;---
+
+            /* 1 << N creates that number as a 32 bit int so its prefix padded with leading 0's whereas in bitmap[i / 8] if byte starts with a 1 bit from the left, java's signed byte logic that
+            starting with 1 as first bit must be prefix padded with leading 1's happens here
+            now the bitwise & operator ensures only the target 1 bit from the bitmap byte survives (if there is a 1 in the bitmap's byte at given position), thus giving us the actual value
+            */
             boolean isNull = (bitMap[i / 8] & 1 << (i % 8)) != 0;
             if(isNull) {
                 if(!columnList.get(i).isNullable()) {
